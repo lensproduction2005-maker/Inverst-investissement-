@@ -1,0 +1,19 @@
+<functions_analysis>
+    <function>
+        <original>x**3 - 3*x**2 + 2</original>
+        <derivative>3*x**2 - 6*x</derivative>
+        <rise_fall_intervals>
+            <interval>Fall: (-1000000.0, 0.0)</interval>
+            <interval>Rise: (0.0, 2.0)</interval>
+            <interval>Fall: (2.0, 1000000.0)</interval>
+        </rise_fall_intervals>
+    </function>
+    <function>
+        <original>x**2 + sin(x)</original>
+        <derivative>2*x + cos(x)</derivative>
+        <rise_fall_intervals>
+            <interval>Rise: (-1000000.0, ...)</interval>
+            ...
+        </rise_fall_intervals>
+    </function>
+</functions_analysis>
