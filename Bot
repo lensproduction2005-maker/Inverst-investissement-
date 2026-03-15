@@ -1,0 +1,53 @@
+from sympy import symbols, diff, sympify, solve
+import xml.etree.ElementTree as ET
+
+def deriv_and_rise_fall(xml_input):
+    x = symbols('x')
+    root = ET.fromstring(xml_input)
+    output_root = ET.Element("functions_analysis")
+
+    for func in root.findall("function"):
+        expr_str = func.find("expression").text
+        expr = sympify(expr_str)
+        derivative = diff(expr, x)
+
+        # Kalkile pwen kritik (deriv = 0)
+        critical_points = solve(derivative, x)
+        critical_points_sorted = sorted([float(pt.evalf()) for pt in critical_points])
+        test_points = [-1e6] + critical_points_sorted + [1e6]  # pou ±∞
+
+        # Detèmine entèval Rise/Fall
+        intervals = []
+        for i in range(len(test_points)-1):
+            mid = (test_points[i] + test_points[i+1])/2
+            sign = derivative.subs(x, mid)
+            if sign > 0:
+                intervals.append(f"Rise: ({test_points[i]}, {test_points[i+1]})")
+            elif sign < 0:
+                intervals.append(f"Fall: ({test_points[i]}, {test_points[i+1]})")
+
+        # Mete tout nan XML
+        func_out = ET.SubElement(output_root, "function")
+        ET.SubElement(func_out, "original").text = expr_str
+        ET.SubElement(func_out, "derivative").text = str(derivative)
+        intervals_elem = ET.SubElement(func_out, "rise_fall_intervals")
+        for inter in intervals:
+            ET.SubElement(intervals_elem, "interval").text = inter
+
+    return ET.tostring(output_root, encoding='unicode')
+
+
+# Egzanp antre
+xml_input = """
+<functions>
+    <function>
+        <expression>x**3 - 3*x**2 + 2</expression>
+    </function>
+    <function>
+        <expression>x**2 + sin(x)</expression>
+    </function>
+</functions>
+"""
+
+xml_output = deriv_and_rise_fall(xml_input)
+print(xml_output)
